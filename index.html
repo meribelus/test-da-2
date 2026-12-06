@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <title>Broadband Installation NC II Reviewer</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #071426;
+      --surface: #0e2442;
+      --surface-hover: #173661;
+      --primary: #38bdf8;
+      --primary-bright: #60a5fa;
+      --primary-dark: #1d4ed8;
+      --text: #f0f9ff;
+      --text-muted: #93c5fd;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --border: #1e3a5f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #071426 0%, #0b1f3a 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #0b1f3a;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.12);
+    }
+
+    .header-top {
+      max-width: 900px;
+      margin: 0 auto 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-top h1 {
+      font-size: 1.15rem;
+      color: var(--primary-bright);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      white-space: nowrap;
+    }
+
+    nav {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    nav button {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    nav button:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--primary-bright);
+    }
+
+    nav button.active {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+
+    main {
+      max-width: 900px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+      flex: 1;
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+      margin-bottom: 0.25rem;
+      color: #e0f2fe;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 10px rgba(7, 20, 38, 0.45);
+    }
+
+    .question-text {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .options {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.75rem;
+      background: #08182e;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .option-label:hover {
+      border-color: var(--primary-bright);
+      background: #102a4e;
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 0.25rem;
+      accent-color: #3b82f6;
+    }
+
+    .option-label.correct-answer {
+      border-color: var(--correct);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .option-label.wrong-answer {
+      border-color: var(--wrong);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.4rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: #bfdbfe;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      color: #ffffff;
+    }
+
+    .score-banner {
+      background: linear-gradient(135deg, #0e2442, #13315c);
+      border: 1px solid var(--primary-bright);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .score-banner.visible {
+      display: flex;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .ref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.15rem;
+    }
+
+    .ref-card h3 {
+      color: var(--primary-bright);
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .ref-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>Broadband Installation NC II</h1>
+      <span class="badge" id="pwaStatus">Offline Ready</span>
+    </div>
+    <nav id="navTabs">
+      <button class="active" data-tab="setA">Set A (COC 1)</button>
+      <button data-tab="setB">Set B (COC 2)</button>
+      <button data-tab="setC">Set C (COC 3)</button>
+      <button data-tab="setD">Set D (COC 4)</button>
+      <button data-tab="hardware">CPE &amp; Mast Parts</button>
+    </nav>
+  </header>
+
+  <main id="appContainer"></main>
+
+  <script>
+    const quizData = {
+      setA: {
+        title: "Set A: COC 1 – Install Mast and Accessories (20 Items)",
+        subtitle: "Site survey, safety PPE, mast erection, guy wires, grounding, and inspection.",
+        questions: [
+          {
+            q: "1. While inspecting a rooftop site prior to mast erection, you notice overhead high-voltage power lines running close to the proposed guy wire anchor points. Which immediate action aligns with mast installation safety procedures?",
+            options: ["Proceed quickly while wearing rubber gloves.", "Relocate the anchor or halt work until safe clearance is established.", "Tie the guy wire using nylon rope instead of steel wire.", "Ground the mast twice to offset electrical induction."],
+            answer: 1
+          },
+          {
+            q: "2. A mast is being mounted onto a concrete parapet wall rather than a wooden utility pole. Which fixing approach best ensures secure attachment without cracking the masonry?",
+            options: ["Standard wood screws driven into mortar joints.", "Expansion anchors with backing plates.", "Construction adhesive and cable ties.", "Nailing directly into the concrete corner edge."],
+            answer: 1
+          },
+          {
+            q: "3. What is the primary operational purpose of placing a pole identifier mark on an installed broadband mast?",
+            options: ["To improve wireless signal reflection.", "To support asset tracking and maintenance.", "To indicate maximum wind speed rating.", "To act as a lightning arrestor indicator."],
+            answer: 1
+          },
+          {
+            q: "4. When installing ground rods at the base of a mast, how should the grounding conductor connection be protected against corrosion and mechanical damage?",
+            options: ["Wrap loosely with standard masking tape.", "Use compatible clamps and seal the connection.", "Leave bare copper exposed to air for cooling.", "Solder with standard electronics rosin core only."],
+            answer: 1
+          },
+          {
+            q: "5. During guy wire installation on a guyed mast, why must guy tensions be balanced across anchor legs rather than over-tensioning a single side?",
+            options: ["To keep the mast plumb and centered.", "To reduce PoE voltage drop.", "To increase the antenna beamwidth.", "To prevent cable jacket discoloration."],
+            answer: 0
+          },
+          {
+            q: "6. Which personal protective equipment (PPE) combination is essential when working on elevated roofs or masts during installation?",
+            options: ["Apron, face shield, and anti-static wrist strap.", "Hard hat, full-body harness, and gloves.", "Earplugs, dust mask, and sandals.", "Safety glasses only."],
+            answer: 1
+          },
+          {
+            q: "7. Before hoisting a mast section or accessory into position, what check should be performed on lifting and rigging gear?",
+            options: ["Submerge ropes in water to tighten fibers.", "Inspect for frays, cracks, and wear.", "Paint metal hooks for visibility.", "Stretch pulleys beyond rated load to test them."],
+            answer: 1
+          },
+          {
+            q: "8. During final inspection of an installed mast and accessories, which condition indicates a defect that must be corrected before handover?",
+            options: ["Tight U-bolts with lock washers.", "Plumb vertical alignment verified by spirit level.", "Loose fasteners or misaligned bracket.", "Properly sealed grounding clamp."],
+            answer: 2
+          },
+          {
+            q: "9. Suppose a sudden gusty squall develops mid-installation while mounting an antenna bracket on a mast. What is the safest response to this unplanned event?",
+            options: ["Rush to tighten the remaining bolts before rain starts.", "Pause elevation work, secure loose gear, and descend safely.", "Hold onto the mast top to keep it from swaying.", "Continue working while tethered to the antenna bracket."],
+            answer: 1
+          },
+          {
+            q: "10. Why must work instructions and site plans be reviewed before selecting mast hardware and accessories?",
+            options: ["To match hardware specifications to site conditions and wind load.", "To avoid filling out customer completion forms.", "To reduce the number of ground rods required by half.", "To skip post-installation signal testing."],
+            answer: 0
+          },
+          {
+            q: "11. Which tool is used to verify that a vertical mast pipe is plumb after tightening mounting brackets?",
+            options: ["Spirit level.", "Crimping tool.", "Punch-down tool.", "Cable continuity tester."],
+            answer: 0
+          },
+          {
+            q: "12. When attaching guy wires to anchor points, what hardware is commonly used to adjust tension evenly?",
+            options: ["Turnbuckles.", "RJ45 boots.", "Cable glands.", "Zip ties only."],
+            answer: 0
+          },
+          {
+            q: "13. Why is galvanized iron (GI) pipe widely used for fixed wireless subscriber masts?",
+            options: ["It resists rust and corrosion outdoors.", "It acts as a Wi-Fi router.", "It eliminates the need for grounding.", "It is lighter than plastic drinking straws."],
+            answer: 0
+          },
+          {
+            q: "14. What should be checked on a roof surface before drilling anchor holes or mounting a tripod/wall bracket?",
+            options: ["Structural integrity, waterproofing risks, and clearance from power lines.", "Whether the roof tiles match the router color.", "Indoor television volume.", "The neighbor's Wi-Fi SSID."],
+            answer: 0
+          },
+          {
+            q: "15. When securing a mast to a wooden wall or fascia board, why is a through-bolt with washers preferred over short drywall screws?",
+            options: ["It distributes load and prevents pull-out under wind stress.", "It makes the cable longer.", "It replaces lightning protection.", "It speeds up DHCP lease time."],
+            answer: 0
+          },
+          {
+            q: "16. What is the purpose of bonding the mast and outdoor cable shielding to the grounding system?",
+            options: ["To provide a low-resistance path for surge and fault currents into earth.", "To increase indoor router Wi-Fi range.", "To convert AC power into DC power.", "To reduce Ethernet packet headers."],
+            answer: 0
+          },
+          {
+            q: "17. Before starting mast assembly on the ground, how should tools and hardware be organized?",
+            options: ["Sorted and staged safely away from roof edges where they could fall.", "Stacked loosely on the edge of a sloped roof.", "Mixed inside open paint cans.", "Left under the ladder base."],
+            answer: 0
+          },
+          {
+            q: "18. If an anchor bolt spins freely or cracks the masonry during tightening, what should you do?",
+            options: ["Stop, assess the mount point, and relocate/re-anchor properly.", "Keep tightening until the head snaps off.", "Fill the hole with newspaper.", "Ignore it because guy wires will hold it."],
+            answer: 0
+          },
+          {
+            q: "19. When working near a ladder on an uneven ground surface, what helps prevent slipping?",
+            options: ["Place the ladder on firm, level ground with proper angle and footing.", "Stand on the top cap of the ladder.", "Lean the ladder against loose stacked boxes.", "Use a cracked rung."],
+            answer: 0
+          },
+          {
+            q: "20. What should be recorded or reported after completing mast and accessory installation?",
+            options: ["Completed installation checklist, site notes, and any observed defects/remedies.", "Nothing; leave without documentation.", "Only the customer's favorite TV channel.", "Personal social media posts."],
+            answer: 0
+          }
+        ]
+      },
+      setB: {
+        title: "Set B: COC 2 – Install and Lay Out Cables (20 Items)",
+        subtitle: "Outdoor CAT5e/CAT6 routing, drip loops, bend radius, termination, and testing.",
+        questions: [
+          {
+            q: "1. When routing outdoor-rated twisted-pair cable (such as CAT5e) along a building wall, why is a drip loop formed just below the entry point?",
+            options: ["To store extra cable for future router relocation.", "To prevent rainwater from running along the cable into the premises.", "To boost Ethernet data transfer speeds.", "To reduce electromagnetic interference from AC lines."],
+            answer: 1
+          },
+          {
+            q: "2. What is the consequence of bending a network cable tighter than its specified minimum bend radius during installation?",
+            options: ["It increases PoE wattage delivery.", "It degrades twisted-pair geometry and causes signal attenuation/crosstalk.", "It improves waterproofing at the jacket.", "It has no effect on digital signals."],
+            answer: 1
+          },
+          {
+            q: "3. Why is sufficient cable-end slack left at termination and equipment points during cable layout?",
+            options: ["To allow clean re-termination and future maintenance.", "To act as a surge suppressor.", "To eliminate the need for cable clips.", "To lower cable resistance."],
+            answer: 0
+          },
+          {
+            q: "4. Before securing a cable along an existing support structure, what must the installer verify about that structure?",
+            options: ["That it is painted the same color as the cable.", "That it is structurally sound, stable, and free of hazards.", "That it carries high-voltage AC lines for parallel routing.", "That it is made strictly of PVC."],
+            answer: 1
+          },
+          {
+            q: "5. How should a coiled service loop of cable be secured on a support structure?",
+            options: ["Cinch tightly with metal wire until the jacket dents.", "Support gently with UV-resistant ties for easy access without pinching.", "Leave hanging unsupported near sharp edges.", "Nail directly through the center of the coil."],
+            answer: 1
+          },
+          {
+            q: "6. What is the main purpose of testing a laid cable for continuity after installation?",
+            options: ["To verify unbroken conductor paths and correct pin-to-pin mapping.", "To measure internet download speed in Mbps.", "To check the subscriber's Wi-Fi password.", "To calibrate the BTS sector antenna."],
+            answer: 0
+          },
+          {
+            q: "7. Why is identifying and tagging installed cables important in multi-line or structured broadband installations?",
+            options: ["It improves PoE efficiency.", "It enables fast future identification during troubleshooting or upgrades.", "It prevents UV degradation of the jacket.", "It eliminates the need for RJ45 boots."],
+            answer: 1
+          },
+          {
+            q: "8. When an installed cable end is temporarily left unterminated or stored outdoors, what must be done to it?",
+            options: ["Leave stripped wires exposed so they dry out.", "Seal the cable end against moisture and foreign matter.", "Submerge the tip in grease.", "Tie it in a tight overhand knot."],
+            answer: 1
+          },
+          {
+            q: "9. During cable pulling and layout, which constraint from the site plan and inspection most often dictates routing adjustments?",
+            options: ["Physical obstructions, electrical hazards, and maximum path length limits.", "The color of the indoor Wi-Fi router.", "The subscriber's preferred browser.", "The brand of crimping tool used."],
+            answer: 0
+          },
+          {
+            q: "10. A technician notices a nick in the outer jacket of an outdoor cable right after pulling it through a rough conduit opening. What should be done?",
+            options: ["Ignore it if the copper wires aren't completely severed.", "Assess the damage and replace or remedy per specification.", "Cover it with paper masking tape.", "Pull the cable harder to hide the nick inside the wall."],
+            answer: 1
+          },
+          {
+            q: "11. Why should outdoor Ethernet cables avoid running parallel right next to unshielded high-voltage AC power lines?",
+            options: ["To reduce electromagnetic interference (EMI) and safety hazards.", "To make the cable glow in the dark.", "To shorten the copper conductors.", "To bypass the PoE injector."],
+            answer: 0
+          },
+          {
+            q: "12. What tool is used to attach an RJ45 modular plug securely onto twisted-pair Ethernet cable?",
+            options: ["RJ45 crimping tool.", "Pipe wrench.", "Spirit level.", "Hack saw."],
+            answer: 0
+          },
+          {
+            q: "13. When drilling through an exterior wall for cable entry, what should be done around the opening after passing the cable through?",
+            options: ["Seal the entry opening weather-tight (e.g., weatherproof sealant/grommet).", "Leave a wide open gap for airflow.", "Stuff it with loose tissue paper.", "Pour water into the hole."],
+            answer: 0
+          },
+          {
+            q: "14. What do the 8 LEDs on a standard LAN cable continuity tester indicate during a test?",
+            options: ["Whether pins 1 through 8 have continuity and proper wire mapping.", "Current download speed in Gbps.", "Indoor room temperature.", "Remaining battery life of the BTS."],
+            answer: 0
+          },
+          {
+            q: "15. Why is UV-resistant outdoor cable jacket required for exposed sun-facing runs?",
+            options: ["Sunlight UV rays can crack and degrade standard indoor PVC jackets over time.", "Indoor jackets cannot carry IP packets.", "Outdoor jackets automatically assign IP addresses.", "UV light increases copper resistance to zero."],
+            answer: 0
+          },
+          {
+            q: "16. When spacing cable clips or clamps along a wall run, what is good practice?",
+            options: ["Space supports evenly without crushing the cable jacket.", "Crush the jacket flat with a hammer at every clip.", "Leave 20 meters unsupported with no clips.", "Staple directly through the middle of the cable."],
+            answer: 0
+          },
+          {
+            q: "17. Which two standards define the pinout order of 4-pair twisted-pair Ethernet cables terminated with RJ45 connectors?",
+            options: ["T568A and T568B.", "HDMI and VGA.", "USB-A and USB-C.", "RS-232 and RS-485."],
+            answer: 0
+          },
+          {
+            q: "18. If a continuity test shows a short circuit between two wire pairs on a newly crimped cable, what is the proper fix?",
+            options: ["Cut off the faulty connector, strip/re-arrange pairs cleanly, and re-crimp.", "Plug it into the CPE anyway and hope it works.", "Tape over the shorted pins.", "Swap the PoE injector fuse with foil."],
+            answer: 0
+          },
+          {
+            q: "19. When routing cable across sharp metal edges or roof sheet ridges, what protects the cable from abrasion?",
+            options: ["Protective conduit, edge guards, or smooth routing paths.", "Rubbing the cable back and forth first.", "Removing the outer jacket.", "Tying it tightly to sharp sheet metal."],
+            answer: 0
+          },
+          {
+            q: "20. Before beginning cable layout, why must tools and test instruments (such as a cable tester) be checked?",
+            options: ["To confirm batteries are charged and tools are undamaged for reliable work.", "To make the cable heavier.", "To skip checking pinouts.", "To avoid labeling cables."],
+            answer: 0
+          }
+        ]
+      },
+      setC: {
+        title: "Set C: COC 3 – Install and Configure CPE (20 Items)",
+        subtitle: "Line-of-sight alignment, PoE setup, IP/wireless configuration, and link verification.",
+        questions: [
+          {
+            q: "1. Before mounting outdoor Customer Premise Equipment (CPE) for a fixed wireless link, what must be verified toward the nearest Base Transceiver Station (BTS)?",
+            options: ["Clear Line of Sight (LOS) and Fresnel zone clearance.", "That the BTS is painted white.", "That the indoor router is placed in the basement.", "That the subscriber has a landline phone."],
+            answer: 0
+          },
+          {
+            q: "2. When aligning a directional outdoor CPE antenna toward the BTS, which practice helps achieve optimal link quality?",
+            options: ["Sweep rapidly and lock at the first LED flash.", "Aim gradually in azimuth and elevation while monitoring signal metrics (RSSI/SINR).", "Point the antenna slightly downward toward the ground.", "Align using only a magnetic compass without checking signal readings."],
+            answer: 1
+          },
+          {
+            q: "3. Why is reading and following the CPE installation plan and manufacturer guide essential before powering on the device?",
+            options: ["To ensure proper PoE voltage polarity and safe initialization.", "To void the hardware warranty.", "To skip IP address configuration.", "To disable wireless encryption permanently."],
+            answer: 0
+          },
+          {
+            q: "4. In a typical outdoor CPE setup powered via Power over Ethernet (PoE), where should the indoor PoE injector be placed?",
+            options: ["Mounted outdoors on the mast below the antenna.", "In a dry, ventilated indoor spot near an AC power outlet.", "Inside a sealed wet basement sump.", "Directly on top of a heat-generating stove."],
+            answer: 1
+          },
+          {
+            q: "5. During initial CPE configuration, why must management access credentials and wireless security settings be verified?",
+            options: ["To prevent unauthorized access, tampering, and bandwidth abuse.", "To make the antenna LEDs blink faster.", "To lower the mast's wind resistance.", "To allow neighbors open access for testing."],
+            answer: 0
+          },
+          {
+            q: "6. After mounting and configuring the CPE, which test confirms the installation is functioning properly for the subscriber?",
+            options: ["Verifying RF link metrics, gateway ping, and live internet connectivity.", "Checking only that the power LED is lit.", "Measuring mast height with a tape measure.", "Inspecting the packaging box serial number."],
+            answer: 0
+          },
+          {
+            q: "7. Suppose during CPE testing the signal indicator fluctuates heavily and packet loss is high despite good aiming. What could be a likely physical cause?",
+            options: ["Swaying foliage in the Fresnel zone or a loose mast/bracket mount.", "Too much slack coiled neatly indoors.", "Using CAT6 instead of CAT5e.", "Strong WPA2 password encryption."],
+            answer: 0
+          },
+          {
+            q: "8. When preparing tools, equipment, and materials for CPE installation, why is checking battery/instrument charge and tool condition important?",
+            options: ["To avoid mid-task delays, inaccurate readings, and faulty terminations.", "To make the toolbox heavier for wind stability.", "To avoid bringing spare RJ45 connectors.", "To skip site safety checks."],
+            answer: 0
+          },
+          {
+            q: "9. When adjusting CPE parameters after initial link establishment, which adjustment helps fine-tune wireless link performance?",
+            options: ["Refining antenna tilt/azimuth slightly and verifying channel width/frequency settings.", "Reducing PoE cable length to 10 centimeters.", "Turning off the CPE firewall.", "Wrapping the CPE in aluminum foil."],
+            answer: 0
+          },
+          {
+            q: "10. Which practice supports safe electrical handling when connecting indoor/outdoor CPE power and Ethernet cabling?",
+            options: ["Connect Ethernet data and PoE cables securely before plugging the PoE injector into AC power.", "Plug the PoE injector into AC power before crimping the outdoor RJ45.", "Test PoE voltage by touching bare RJ45 pins.", "Use damaged extension cords outdoors."],
+            answer: 0
+          },
+          {
+            q: "11. On a standard PoE injector, which port connects to the outdoor CPE?",
+            options: ["The POE (or PoE Out) port.", "The AC power cord plug only.", "The Reset pinhole.", "The USB port."],
+            answer: 0
+          },
+          {
+            q: "12. On a standard PoE injector, which port connects to the indoor router or configuration PC/LAN switch?",
+            options: ["The LAN port.", "The POE port.", "The ground screw.", "The antenna connector."],
+            answer: 0
+          },
+          {
+            q: "13. What does RSSI indicate when aligning a wireless CPE?",
+            options: ["Received Signal Strength Indicator (power level of the received wireless signal).", "Remaining Storage Space Indicator.", "Router Serial Security Index.", "Random Subnet Scan Interval."],
+            answer: 0
+          },
+          {
+            q: "14. What does SINR measure in a wireless broadband link?",
+            options: ["Signal-to-Interference-plus-Noise Ratio (signal quality relative to noise and interference).", "Subscriber Internet Number Record.", "Static IP Netmask Range.", "System Internal Noise Resistor."],
+            answer: 0
+          },
+          {
+            q: "15. Why is changing default admin login credentials on a CPE/router recommended during setup?",
+            options: ["It protects device settings from unauthorized remote or local changes.", "It slows down the CPU.", "It turns off wireless transmission.", "It deletes the IP address."],
+            answer: 0
+          },
+          {
+            q: "16. If you cannot reach the CPE web management page from a laptop, what is a smart first network check?",
+            options: ["Verify the laptop's IP/subnet matches the CPE management network and check cable/link lights.", "Throw the laptop away.", "Unplug the BTS tower.", "Change the wall paint."],
+            answer: 0
+          },
+          {
+            q: "17. What happens if you press and hold a CPE's hardware Reset button too long during normal operation?",
+            options: ["It restores factory default settings and erases custom configurations.", "It permanently increases mast height.", "It charges the battery.", "It upgrades the fiber optic cable."],
+            answer: 0
+          },
+          {
+            q: "18. Why should outdoor CPE cable entry/connectors be weatherproofed properly?",
+            options: ["Moisture ingress causes corrosion, shorts, and link failures.", "Water makes radio waves travel faster.", "Weatherproofing disables encryption.", "It reduces the need for aiming."],
+            answer: 0
+          },
+          {
+            q: "19. When testing subscriber internet service after CPE configuration, what confirms end-to-end reachability?",
+            options: ["Successful ping/browsing to external internet hosts and speed/latency verification.", "Looking at the box barcode.", "Turning off the indoor router.", "Unplugging the PoE injector."],
+            answer: 0
+          },
+          {
+            q: "20. What should be done if a CPE fails to power on after checking AC power and PoE connections?",
+            options: ["Check cable continuity/PoE injector output, replace faulty cable/injector if needed, and report/escalate per procedure.", "Poke inside the Ethernet port with a metal screwdriver.", "Ignore the dead LED and hand over anyway.", "Connect it directly to 220V AC."],
+            answer: 0
+          }
+        ]
+      },
+      setD: {
+        title: "Set D: COC 4 – Render Service Excellence to Customers (20 Items)",
+        subtitle: "Customer needs, professional conduct, troubleshooting, escalation, and handover.",
+        questions: [
+          {
+            q: "1. When a customer asks about available broadband plans and installation steps, how should the installer respond to determine and satisfy their needs?",
+            options: ["Tell them to call the hotline while you work silently.", "Provide clear, accurate, and timely information tailored to their questions.", "Promise maximum speed regardless of site conditions.", "Use heavy RF engineering jargon so they stop asking questions."],
+            answer: 1
+          },
+          {
+            q: "2. What personal presentation practice supports effective customer interaction during an on-site broadband visit?",
+            options: ["Wearing clean proper uniform/attire and visible company ID.", "Arriving unannounced without identification.", "Wearing headphones throughout the customer briefing.", "Leaving tools scattered across the living room."],
+            answer: 0
+          },
+          {
+            q: "3. A customer is upset because a tree near their property blocks line of sight and requires a taller mast or alternative placement. How should you handle the situation?",
+            options: ["Argue that it is their fault for planting the tree.", "Listen calmly, empathize, and clearly explain the technical options.", "Install the CPE pointing directly into the tree anyway.", "Pack up and leave without explaining."],
+            answer: 1
+          },
+          {
+            q: "4. A post-installation subscriber reports intermittent disconnection two days after setup. What is the proper sequence for handling this technical concern?",
+            options: ["Replace the entire mast immediately.", "Log the issue, systematically check fault points (cables, PoE, signal), and apply the remedy.", "Blame the customer's phone and close the ticket.", "Reset the device to factory defaults without recording settings."],
+            answer: 1
+          },
+          {
+            q: "5. During a troubleshooting visit, you find the fault lies in a base-station sector outage or backhaul issue beyond on-site CPE work. What should you do?",
+            options: ["Attempt to climb the telecom tower yourself.", "Document findings and refer/escalate promptly to the proper network team.", "Tell the customer their equipment is permanently broken.", "Leave the CPE unplugged and close the job."],
+            answer: 1
+          },
+          {
+            q: "6. When establishing details of a customer's service request, which approach ensures accuracy before taking action?",
+            options: ["Ask clarifying questions and confirm the agreed scope/placement.", "Guess where they want the indoor router placed.", "Drill entry holes first and ask permission afterward.", "Assume all customers want the exact same setup."],
+            answer: 0
+          },
+          {
+            q: "7. How should an installer conduct themselves inside a customer's home while laying cable and configuring indoor equipment?",
+            options: ["Respect personal space, ask before moving furniture, and clean up all debris.", "Leave wire clippings and dust on the floor.", "Use the customer's personal computer without asking.", "Drill holes without checking for hidden pipes or wires."],
+            answer: 0
+          },
+          {
+            q: "8. Before concluding a broadband installation or service visit, what final step helps ensure customer satisfaction?",
+            options: ["Demonstrate the working connection, share credentials, and answer remaining questions.", "Slip out quietly once the router lights turn green.", "Take back the user manual.", "Tell them not to contact support for 30 days."],
+            answer: 0
+          },
+          {
+            q: "9. When an emotional customer raises a billing dispute during an on-site technical visit, what is the most appropriate response?",
+            options: ["Stay calm, acknowledge and note their concern, and route them to billing support.", "Debate company pricing policies with them.", "Refuse to finish the technical installation until they calm down.", "Promise them a free month of service on your own authority."],
+            answer: 0
+          },
+          {
+            q: "10. Which communication habit best supports clear understanding when explaining technical issues to a non-technical customer?",
+            options: ["Use plain, everyday terms and check that they understood.", "Speak rapidly using acronyms like SINR, Fresnel, and DHCP.", "Hand them a CLI terminal printout without explanation.", "Avoid eye contact and give one-word answers."],
+            answer: 0
+          },
+          {
+            q: "11. Why is active listening important when a customer describes a slow or dropping connection?",
+            options: ["It helps capture exact symptoms, timing, and affected devices before testing.", "It lets you ignore what they say.", "It replaces checking signal levels.", "It makes the cable shorter."],
+            answer: 0
+          },
+          {
+            q: "12. If an installation requires drilling through a wall or routing cable across a visible area, when should you get customer approval?",
+            options: ["Before drilling or making permanent routing changes.", "After the job is completely finished and you are driving away.", "Never; just drill anywhere.", "Only if the neighbor asks."],
+            answer: 0
+          },
+          {
+            q: "13. What should you do with wire offcuts, cable ties, and packaging debris after finishing an indoor/outdoor installation?",
+            options: ["Collect and dispose of them properly so the premises is clean and safe.", "Leave sharp wire trimmings on the floor.", "Sweep them under the rug.", "Drop them onto someone else's yard."],
+            answer: 0
+          },
+          {
+            q: "14. When escalating a complex fault to Tier 2/NOC support, what details make the escalation most helpful?",
+            options: ["Subscriber info, CPE signal/link observations, cable/PoE checks performed, and exact fault symptoms.", "Saying only 'it does not work' with no details.", "Guessing random causes.", "Closing the ticket without notes."],
+            answer: 0
+          },
+          {
+            q: "15. How should you greet and introduce yourself upon arriving at a customer's premises for a scheduled appointment?",
+            options: ["Politely greet them, state your name/company, show ID, and confirm the purpose of the visit.", "Walk straight inside without knocking.", "Demand payment before saying hello.", "Ignore their questions."],
+            answer: 0
+          },
+          {
+            q: "16. What is a key benefit of setting realistic expectations about wireless broadband speed and weather/obstruction effects?",
+            options: ["It builds trust and prevents misunderstandings later.", "It causes unnecessary arguments.", "It hides real faults.", "It skips testing."],
+            answer: 0
+          },
+          {
+            q: "17. If a customer asks a technical question you are unsure about, what is the most professional response?",
+            options: ["Be honest, avoid guessing false facts, and check the official guide or escalate for an accurate answer.", "Invent a made-up technical answer.", "Insult their question.", "Walk out of the house."],
+            answer: 0
+          },
+          {
+            q: "18. Before leaving a completed installation, what should you verify with the customer?",
+            options: ["That they can connect their device, know their Wi-Fi details, and have no unanswered questions.", "That their router is unplugged.", "That their trash bin is full.", "That their phone is on silent."],
+            answer: 0
+          },
+          {
+            q: "19. Why is courteous tone and patience vital when dealing with a frustrated subscriber experiencing downtime?",
+            options: ["It helps de-escalate tension and keeps the focus on resolving the service issue.", "It makes the internet faster by itself.", "It replaces grounding.", "It avoids writing reports."],
+            answer: 0
+          },
+          {
+            q: "20. What completes a proper service/installation visit record after customer sign-off/handover?",
+            options: ["Accurate job status, test/configuration notes, and required service forms/reports.", "Leaving blank forms.", "Deleting all notes.", "Skipping handover steps."],
+            answer: 0
+          }
+        ]
+      },
+      hardware: {
+        title: "Broadband Hardware & Mast Components Reference",
+        subtitle: "Key components, tools, and functions tested in TESDA Broadband Installation NC II.",
+        items: [
+          {
+            name: "Outdoor CPE (Customer Premise Equipment)",
+            desc: "Directional transceiver mounted outdoors on a mast to establish a point-to-multipoint fixed wireless link with the ISP's Base Transceiver Station (BTS)."
+          },
+          {
+            name: "PoE (Power over Ethernet) Injector",
+            desc: "Indoor adapter with POE and LAN ports that combines DC power and Ethernet data over a single CAT5e/CAT6 cable to power the outdoor CPE."
+          },
+          {
+            name: "GI Mast Pipe & Mounting Brackets",
+            desc: "Galvanized iron pipe secured via U-bolts, wall brackets, or expansion anchors to elevate the CPE above obstructions for clear Line of Sight."
+          },
+          {
+            name: "Guy Wires & Turnbuckles",
+            desc: "Tensioned steel support cables anchored at 120° intervals around tall masts to keep the structure plumb and resistant to wind loads."
+          },
+          {
+            name: "Grounding Rod & Surge Arrestor",
+            desc: "Copper-clad steel rod driven into earth and bonded to the mast/shielded cable to safely dissipate lightning surges and static buildup."
+          },
+          {
+            name: "Outdoor Shielded Twisted Pair (STP) Cable",
+            desc: "UV-resistant, weatherproof CAT5e/CAT6 cable with drain wire and foil shielding designed to withstand sunlight, rain, and EMI."
+          },
+          {
+            name: "Drip Loop",
+            desc: "Intentional U-shaped slack loop formed just before a cable enters an exterior wall opening so rainwater drips off instead of entering indoors."
+          },
+          {
+            name: "LAN Cable Tester & Crimping Tool",
+            desc: "Essential termination and verification tools used to crimp T568A/T568B RJ45 connectors and verify 8-pin continuity."
+          }
+        ]
+      }
+    };
+
+    let currentTab = "setA";
+    const appContainer = document.getElementById("appContainer");
+    const navTabs = document.getElementById("navTabs");
+
+    function renderTab(tabKey) {
+      currentTab = tabKey;
+      document.querySelectorAll("#navTabs button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+
+      const data = quizData[tabKey];
+
+      if (tabKey === "hardware") {
+        appContainer.innerHTML = `
+          <div class="section-header">
+            <h2>${data.title}</h2>
+            <p>${data.subtitle}</p>
+          </div>
+          <div class="ref-grid">
+            ${data.items.map(item => `
+              <div class="ref-card">
+                <h3>${item.name}</h3>
+                <p>${item.desc}</p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      appContainer.innerHTML = `
+        <div class="section-header">
+          <h2>${data.title}</h2>
+          <p>${data.subtitle}</p>
+        </div>
+        <div class="score-banner" id="scoreBanner">
+          <strong id="scoreText"></strong>
+          <span id="scoreRemark"></span>
+        </div>
+        <form id="quizForm">
+          ${data.questions.map((item, qIndex) => `
+            <div class="question-card" data-qindex="${qIndex}">
+              <div class="question-text">${item.q}</div>
+              <div class="options">
+                ${item.options.map((opt, oIndex) => `
+                  <label class="option-label" id="q${qIndex}_opt${oIndex}">
+                    <input type="radio" name="q${qIndex}" value="${oIndex}" />
+                    <span>${opt}</span>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+          <div class="controls">
+            <button type="submit" class="btn btn-primary">Check Answers</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Reset Set</button>
+          </div>
+        </form>
+      `;
+
+      document.getElementById("quizForm").addEventListener("submit", handleGrade);
+      document.getElementById("resetBtn").addEventListener("click", () => renderTab(currentTab));
+    }
+
+    function handleGrade(e) {
+      e.preventDefault();
+      const questions = quizData[currentTab].questions;
+      let score = 0;
+
+      questions.forEach((item, qIndex) => {
+        const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
+        item.options.forEach((_, oIndex) => {
+          const label = document.getElementById(`q${qIndex}_opt${oIndex}`);
+          label.classList.remove("correct-answer", "wrong-answer");
+          if (oIndex === item.answer) {
+            label.classList.add("correct-answer");
+          }
+        });
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+          } else {
+            document.getElementById(`q${qIndex}_opt${chosen}`).classList.add("wrong-answer");
+          }
+        }
+      });
+
+      const pct = Math.round((score / questions.length) * 100);
+      const banner = document.getElementById("scoreBanner");
+      document.getElementById("scoreText").textContent = `Score: ${score} / ${questions.length} (${pct}%)`;
+      document.getElementById("scoreRemark").textContent = pct >= 80 ? "Competent — Great job!" : "Review highlighted answers and try again.";
+      banner.classList.add("visible");
+      banner.scrollIntoView({ behavior: "smooth" });
+    }
+
+    navTabs.addEventListener("click", (e) => {
+      if (e.target.tagName === "BUTTON") {
+        renderTab(e.target.dataset.tab);
+      }
+    });
+
+    renderTab("setA");
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => {
+            document.getElementById("pwaStatus").textContent = "PWA Offline Ready";
+          })
+          .catch(() => {
+            document.getElementById("pwaStatus").textContent = "Browser Mode";
+          });
+      });
+    }
+  </script>
+</body>
+</html>
